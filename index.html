@@ -134,11 +134,12 @@ const sg=n=>(n>0?'+':n<0?'−':'')+nf(Math.abs(n));
 const ML=['','Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'],MS=ML.map(m=>m.slice(0,3));
 const ORD=['IG','YT','TT','LI'],PART=12;
 const RED={
-IG:{n:'Instagram',ap:'La casa principal',c:'#FFC20D',tx:'#212121',a:D.m.IG,f:{vis:r=>r[0],int:r=>r[3],seg:r=>r[4],cl:r=>r[5]},vl:'Alcance'},
-YT:{n:'YouTube',ap:'El que por fin arrancó',c:'#212121',tx:'#ECEADD',a:D.m.YT,f:{vis:r=>r[0],int:r=>r[1],seg:r=>r[3],cl:r=>r[2]},vl:'Vistas'},
-TT:{n:'TikTok',ap:'El proyecto de rescate',c:'#AE9C7F',tx:'#212121',a:D.m.TT,f:{vis:r=>r[2],int:r=>r[3],seg:r=>r[1],cl:r=>r[0]},vl:'Vistas'},
-LI:{n:'LinkedIn',ap:'El de corbata',c:'#FFFFFF',tx:'#212121',a:D.m.LI,f:{vis:r=>r[0],int:r=>r[1],seg:r=>r[3],cl:r=>r[4]},vl:'Impresiones'}};
-const MET=[{k:'vis',n:'Visualizaciones'},{k:'int',n:'Interacciones'},{k:'eng',n:'Engagement'},{k:'seg',n:'Seguidores nuevos'}];
+IG:{n:'Instagram',ap:'La casa principal',c:'#FFC20D',tx:'#212121',a:D.m.IG,f:{vis:r=>r[0],int:r=>r[3],seg:r=>r[4],cl:r=>r[5],pub:r=>r[6],alc:r=>r[1],vp:r=>r[2]},vl:'Alcance'},
+YT:{n:'YouTube',ap:'El que por fin arrancó',c:'#212121',tx:'#ECEADD',a:D.m.YT,f:{vis:r=>r[0],int:r=>r[1],seg:r=>r[3],cl:r=>r[2],pub:r=>r[6],ret:r=>r[4],ctr:r=>r[5],tdr:r=>r[9],vid:r=>r[7],sho:r=>r[8]},vl:'Vistas'},
+TT:{n:'TikTok',ap:'El proyecto de rescate',c:'#AE9C7F',tx:'#212121',a:D.m.TT,f:{vis:r=>r[2],int:r=>r[3],seg:r=>r[1],cl:r=>r[0],pub:r=>r[5],comp:r=>r[4]},vl:'Vistas'},
+LI:{n:'LinkedIn',ap:'El de corbata',c:'#FFFFFF',tx:'#212121',a:D.m.LI,f:{vis:r=>r[0],int:r=>r[1],seg:r=>r[3],cl:r=>r[4],pub:r=>r[6],vp:r=>r[2],clic:r=>r[5]},vl:'Impresiones'}};
+const MET=[{k:'vis',n:'Visualizaciones',t:'s'},{k:'int',n:'Interacciones',t:'s'},{k:'eng',n:'Engagement',t:'r'},{k:'seg',n:'Seguidores nuevos',t:'s'},{k:'pub',n:'Publicaciones',t:'s'},{k:'cl',n:'Seguidores al cierre',t:'l'},{k:'alc',n:'Alcance',t:'s'},{k:'vp',n:'Visitas al perfil o a la página',t:'s'},{k:'clic',n:'Clics',t:'s'},{k:'comp',n:'Compartidos',t:'s'},{k:'ret',n:'Retención',t:'r'},{k:'ctr',n:'CTR',t:'r'},{k:'tdr',n:'Tiempo de reproducción (horas)',t:'s'},{k:'vid',n:'Videos largos',t:'s'},{k:'sho',n:'Shorts',t:'s'}];
+const isR=k=>k==='eng'||k==='ret'||k==='ctr';
 const IC={
 home:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 3l9 8v10H3z"/><path d="M9 21v-6h6v6"/></svg>',
 bars:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V10M12 21V3M19 21v-7"/></svg>',
@@ -152,11 +153,14 @@ up:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentC
 const mi=m=>m+4;
 function mval(r,k,ms,off=0){const R=RED[r];const rows=ms.map(m=>R.a[mi(m)+off]).filter(Boolean);
  if(k==='eng'){const a=rows.reduce((t,x)=>t+(R.f.int(x)||0),0),b=rows.reduce((t,x)=>t+(R.f.vis(x)||0),0);return b?100*a/b:0}
+ if(!R.f[k])return 0;const ty=(MET.find(x=>x.k===k)||{}).t;
+ if(ty==='l'){const row=R.a[mi(Math.max(...ms))+off];return row?(R.f.cl(row)||0):0}
+ if(ty==='r')return rows.length?rows.reduce((a,x)=>a+(R.f[k](x)||0),0)/rows.length:0;
  return rows.reduce((t,x)=>t+(R.f[k](x)||0),0)}
 function tot(reds,k,ms,off=0){if(k==='eng'){let a=0,b=0;reds.forEach(r=>{a+=mval(r,'int',ms,off);b+=mval(r,'vis',ms,off)});return b?100*a/b:0}return reds.reduce((t,r)=>t+mval(r,k,ms,off),0)}
-const fv=(k,v)=>k==='eng'?pf(v,1):(k==='seg'?sg(v):nf(v));
+const fv=(k,v)=>isR(k)?pf(v,1):(k==='seg'?sg(v):nf(v));
 const dp=(a,b)=>b?100*(a-b)/Math.abs(b):null;
-const dtxt=(a,b,k)=>{if(b==null||b===0&&a===0)return '';if(k==='eng'){const d=a-b;return (d>=0?'▲ ':'▼ ')+pf(Math.abs(d),1).replace('%',' pts')}const p=dp(a,b);return p==null?'':(p>=0?'▲ ':'▼ ')+pf(Math.abs(p),1)};
+const dtxt=(a,b,k)=>{if(b==null||b===0&&a===0)return '';if(isR(k)){const d=a-b;return (d>=0?'▲ ':'▼ ')+pf(Math.abs(d),1).replace('%',' pts')}const p=dp(a,b);return p==null?'':(p>=0?'▲ ':'▼ ')+pf(Math.abs(p),1)};
 const mlab=m=>m>=1?MS[m]:MS[m+12]+' 25';
 function contig(ms){const s=[...ms].sort((a,b)=>a-b);return s.every((m,i)=>i===0||m===s[i-1]+1)}
 const Q=[[1,2,3],[4,5,6],[7,8,9],[10,11,12]];
@@ -226,7 +230,9 @@ function cmpLabel(){const m=cmpMsList();if(S.cmp==='none')return 'No comparar';i
 function cmpName(){const m=cmpMsList();if(!m)return '';const s=[...m].sort((a,b)=>a-b);return s.length===1?mlab(s[0]):contig(s)?mlab(s[0])+' a '+mlab(s[s.length-1]):s.map(mlab).join(', ')}
 function vRedes(){
  let INSB='';
- const reds=S.reds,ms=S.ms,ok=reds.length&&ms.length,k=MET[S.k].k,kn=MET[S.k].n;
+ const reds=S.reds,ms=S.ms,ok=reds.length&&ms.length;
+ const AV=MET.map((m,i)=>[i,m]).filter(([i,m])=>m.k==='eng'||(reds.length&&reds.every(r=>RED[r].f[m.k])));if(!AV.some(a=>a[0]===S.k))S.k=0;
+ const k=MET[S.k].k,kn=MET[S.k].n;
  const fR=ddH('r','Redes',reds.length===4?'Las cuatro redes':reds.length?reds.map(r=>RED[r].n).join(', '):'Ninguna',`<div class="row"><button class="mini" onclick="allR(true)">Seleccionar todo</button><button class="mini" onclick="allR(false)">Quitar todo</button></div>${ORD.map(r=>`<label><input type="checkbox" ${reds.includes(r)?'checked':''} onchange="toggleR('${r}')">${RED[r].n}</label>`).join('')}`);
  const fM=ddH('m','Mes o periodo',perLabel(ms),`<div class="row"><button class="mini" onclick="allM(true)">Todo el año</button><button class="mini" onclick="allM(false)">Quitar todo</button>${Q.map((q,i)=>`<button class="mini" onclick="setMs([${q}])">T${i+1}</button>`).join('')}</div><div class="mgrid">${ALL12.map(m=>`<label><input type="checkbox" ${ms.includes(m)?'checked':''} onchange="toggleM(${m})">${MS[m]}</label>`).join('')}</div>`);
  const pv=prevMs(ms),ly=lyMs(ms);
@@ -238,16 +244,16 @@ function vRedes(){
   const cm=cmpMsList();
   const A=tot(reds,k,ms);let B=null,offB=0;
   if(cm)B=tot(reds,k,cm);
-  const avg=cm&&k!=='eng'&&cm.length!==ms.length;
+  const avg=cm&&MET[S.k].t==='s'&&cm.length!==ms.length;
   const Aa=avg?A/ms.length:A,Ba=avg&&B!=null?B/cm.length:B;
   out+=`<div class="sum">Estás viendo <b>${redsLabel(reds)} en ${perLabel(ms)}</b>${cm?` y comparando con <b>${cmpName()}</b>.`:S.cmp!=='none'?'. No se puede comparar así.':', sin comparar con nada.'}${ms.includes(PART)?' Diciembre va al corte.':''}</div>`;
-  out+=`<div class="panel"><div class="hd"><h3>Qué métrica</h3>${segH('sK',MET.map((m,i)=>[i,m.n]),S.k,'setK')}</div>`;
-  if(cm&&Ba!=null){const df=k==='eng'?Aa-Ba:dp(Aa,Ba),mx=Math.max(Math.abs(Aa),Math.abs(Ba),1);
-   out+=`<div class="c rv"><div class="lab">${kn}${avg?' (promedio por mes, porque los periodos no miden lo mismo)':''} · ${redsLabel(reds)}</div><div class="ab" style="margin-top:14px"><div><div class="lab">${cmpName()}</div><div class="big">${fv(k,Ba)}</div><div class="hb"><i style="--w:${Math.max(2,Math.abs(Ba)/mx*100)}%"></i></div></div><div class="vs">${df==null?'—':k==='eng'?(df>=0?'+':'−')+pf(Math.abs(df),1).replace('%',' pts'):(df>=0?'+':'−')+pf(Math.abs(df),1)}</div><div><div class="lab">${perLabel(ms)}</div><div class="big">${fv(k,Aa)}</div><div class="hb"><i class="y" style="--w:${Math.max(2,Math.abs(Aa)/mx*100)}%"></i></div></div></div></div>`}
+  out+=`<div class="panel"><div class="hd" style="flex-direction:column;align-items:flex-start;gap:10px"><h3>Qué métrica</h3><div style="display:grid;gap:8px;justify-items:start">${segH('sK',AV.filter(a=>['vis','int','eng','seg','pub','cl'].includes(a[1].k)).map(([i,m])=>[i,m.n]),S.k,'setK')}${AV.some(a=>!['vis','int','eng','seg','pub','cl'].includes(a[1].k))?`<div class="lab">Propias de ${redsLabel(reds)}</div>`+segH('sK2',AV.filter(a=>!['vis','int','eng','seg','pub','cl'].includes(a[1].k)).map(([i,m])=>[i,m.n]),S.k,'setK'):''}</div></div>`;
+  if(cm&&Ba!=null){const df=isR(k)?Aa-Ba:dp(Aa,Ba),mx=Math.max(Math.abs(Aa),Math.abs(Ba),1);
+   out+=`<div class="c rv"><div class="lab">${kn}${avg?' (promedio por mes, porque los periodos no miden lo mismo)':''} · ${redsLabel(reds)}</div><div class="ab" style="margin-top:14px"><div><div class="lab">${cmpName()}</div><div class="big">${fv(k,Ba)}</div><div class="hb"><i style="--w:${Math.max(2,Math.abs(Ba)/mx*100)}%"></i></div></div><div class="vs">${df==null?'—':isR(k)?(df>=0?'+':'−')+pf(Math.abs(df),1).replace('%',' pts'):(df>=0?'+':'−')+pf(Math.abs(df),1)}</div><div><div class="lab">${perLabel(ms)}</div><div class="big">${fv(k,Aa)}</div><div class="hb"><i class="y" style="--w:${Math.max(2,Math.abs(Aa)/mx*100)}%"></i></div></div></div></div>`}
   else if(ms.length===1){const m=ms[0],vals=ALL12.map(x=>tot(reds,k,[x])),full=vals.slice(0,11);
    if(m===PART){out+=`<div class="c rv"><div class="lab">${kn} · ${redsLabel(reds)}</div><div class="big" style="margin:8px 0">${fv(k,vals[11])}</div><p style="font-size:13px;margin:0">Diciembre va al corte, así que no entra al ranking de meses.</p></div>`}
-   else{const sorted=[...full].sort((a,b)=>b-a),pos=sorted.indexOf(vals[m-1])+1,mean=k==='eng'?tot(reds,'eng',ALL12.slice(0,11)):full.reduce((a,b)=>a+b,0)/11,d=k==='eng'?vals[m-1]-mean:dp(vals[m-1],mean);
-    out+=`<div class="g g3" style="margin-top:0"><div class="c ytile rv"><div class="lab" style="opacity:1">${ML[m]} entre los meses completos</div><div class="big" style="margin:8px 0">${pos}.º de 11</div><p style="font-size:13px;margin:0">en ${kn.toLowerCase()} de ${redsLabel(reds)}</p></div><div class="c rv"><div class="lab">Frente al promedio mensual de enero a noviembre</div><div class="big" style="margin:8px 0">${d==null?'—':(d>=0?'+':'−')+(k==='eng'?pf(Math.abs(d),1).replace('%',' pts'):pf(Math.abs(d),0))}</div><p style="font-size:13px;margin:0">${ML[m]}: ${fv(k,vals[m-1])}. Promedio: ${fv(k,mean)}.</p></div></div>`;}}
+   else{const sorted=[...full].sort((a,b)=>b-a),pos=sorted.indexOf(vals[m-1])+1,mean=k==='eng'?tot(reds,'eng',ALL12.slice(0,11)):full.reduce((a,b)=>a+b,0)/11,d=isR(k)?vals[m-1]-mean:dp(vals[m-1],mean);
+    out+=`<div class="g g3" style="margin-top:0"><div class="c ytile rv"><div class="lab" style="opacity:1">${ML[m]} entre los meses completos</div><div class="big" style="margin:8px 0">${pos}.º de 11</div><p style="font-size:13px;margin:0">en ${kn.toLowerCase()} de ${redsLabel(reds)}</p></div><div class="c rv"><div class="lab">Frente al promedio mensual de enero a noviembre</div><div class="big" style="margin:8px 0">${d==null?'—':(d>=0?'+':'−')+(isR(k)?pf(Math.abs(d),1).replace('%',' pts'):pf(Math.abs(d),0))}</div><p style="font-size:13px;margin:0">${ML[m]}: ${fv(k,vals[m-1])}. Promedio: ${fv(k,mean)}.</p></div></div>`;}}
   if(!cm&&ms.length>1)out+=`<div class="c rv"><div class="lab">${kn} · ${redsLabel(reds)} · ${perLabel(ms)}</div><div class="big" style="margin:8px 0">${fv(k,A)}</div><p style="font-size:13px;margin:0">Elige "Comparar con" arriba para ponerlo frente a otro periodo.</p></div>`;
   out+=`</div>`;
   const tiles=reds.map(r=>{const R=RED[r],a=mval(r,k,ms),b=cm?mval(r,k,cm):null,av2=avg;const aa=av2?a/ms.length:a,bb=b!=null?(av2?b/cm.length:b):null;return `<button class="tile t-${r} ${S.one===r?'sel1':''}" onclick="setOne('${r}')"><div class="lab">${R.ap}</div><b style="font-size:17px">${R.n}</b><div class="big">${fv(k,aa)}</div><div class="dlt">${bb!=null?dtxt(aa,bb,k)+' frente a '+cmpName():' '}</div><span class="go">${IC.up}</span></button>`}).join('');
