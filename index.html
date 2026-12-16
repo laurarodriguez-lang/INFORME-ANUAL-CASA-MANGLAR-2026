@@ -287,7 +287,7 @@ function pubPanel(o,ms,R){const f=(k)=>ALL12.map(m=>mval(o,k,[m])),dim=ALL12.fil
  return h+'</div>'}
 function temaRed(o,ms){const base=D.top.filter(t=>t[1]===o&&ms.includes(t[0]));
  const nota=o==='TT'?'<div class="note">TikTok es casi un espejo de Instagram: la mayoría de las piezas son los mismos reels publicados en las dos redes. Por eso se lee como mismo contenido, otro resultado, no como contenido propio.</div>':o==='LI'?'<div class="note">LinkedIn tiene una parrilla propia: parte del contenido ya existía en otras redes y se publica con el copy ajustado. No se publican memes.</div>':'';
- return nota?`<div style="margin-top:20px">${nota}</div>`:''}
+ return `<div class="vh" style="margin-top:34px"><h2 style="font-size:32px">Qué contenidos salieron en ${RED[o].n}</h2><p>Por tema, entre las mejores y las peores piezas de cada mes. Es rendimiento, no conteo de publicaciones.</p></div>${temaGrid(base)}${nota}`}
 /* ---------- REDES ---------- */
 function prevMs(ms){if(!ms.length||!contig(ms))return null;const s=[...ms].sort((a,b)=>a-b),L=s.length,a=s[0];const p=s.map((_,i)=>a-L+i);return p.every(m=>mi(m)>=0)?p:null}
 function lyMs(ms){return ms.length&&ms.every(m=>m>=8)?ms.map(m=>m-12):null}
@@ -382,11 +382,14 @@ function vCont(){const C=S.c,O=ORDS[C.ord];
  const reds=C.red==='ALL'?ORD:[C.red];
  const pasa=[];const tg={};baseT.forEach(t=>{const o=tg[t[15]]=tg[t[15]]||{M:0,P:0};o[t[2]]++});
  const tl=Object.entries(tg).filter(([k,o])=>o.M+o.P>=6);const bm=[...tl].sort((a,b)=>b[1].M/(b[1].M+b[1].P)-a[1].M/(a[1].M+a[1].P))[0],bp=[...tl].sort((a,b)=>b[1].P/(b[1].M+b[1].P)-a[1].P/(a[1].M+a[1].P))[0];
+ if(bm)pasa.push([`${bm[1].M} de ${bm[1].M+bm[1].P}`,`piezas de "${TH[bm[0]]}" quedaron entre las mejores`,'Es el tema que más gana en este corte (con 6 piezas o más).']);
+ if(bp)pasa.push([`${bp[1].P} de ${bp[1].M+bp[1].P}`,`piezas de "${TH[bp[0]]}" quedaron entre las peores`,'Es el tema que más pierde en este corte (con 6 piezas o más).']);
  if(C.red==='TT'||C.red==='ALL')pasa.push(['','TikTok repite lo de Instagram','Casi todo es el mismo reel en otra red. Se lee como mismo contenido, otro resultado.']);
  const pubm=Object.entries(CARDS.PUB).map(([m,a])=>`<div class="c rv"><b>${ML[+m]}</b><ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('');
  mount('v-contenidos',`<div class="vh"><h2>Las piezas</h2><p>Las mejores y las peores de cada mes por red. Elige en qué las quieres ordenar: visualizaciones, interacciones o comentarios.</p></div><div class="panel"><div class="hd"><h3>Filtros</h3>${filt}</div>
  <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center"><span class="lab">${f.length} piezas con estos filtros${C.red==='ALL'&&(C.ord==='vis')?'. Con todas las redes mezcla vistas con impresiones: elige una red para comparar bien.':''}</span></div></div>
  ${f.length?`<div class="pg">${f.slice(0,C.n).map(pcard).join('')}</div>${f.length>C.n?`<button class="more" onclick="S.c.n+=9;vCont()">Ver más (${f.length-C.n})</button>`:''}`:`<div class="note">No hay piezas con estos filtros. Prueba con otro mes, red o tema.</div>`}
+ <div class="vh" style="margin-top:34px"><h2 style="font-size:32px">Por tema</h2><p>Cada tema, en qué meses y redes salió y si quedó entre las mejores o las peores. Se lee por rendimiento, no por cantidad de publicaciones.</p></div>${temaGrid(baseT)}
  <div class="vh" style="margin-top:34px"><h2 style="font-size:32px">Qué se publicó mes a mes</h2><p>Sale de las parrillas de Drive y del calendario de publicaciones, solo lo marcado como publicado. No es un conteo.</p></div><div class="pm">${pubm}</div>
  <div class="vh" style="margin-top:34px"><h2 style="font-size:32px">Por tipo de contenido</h2><p>Engagement promedio de las mejores y las peores juntas, con sus likes y comentarios promedio.</p></div><div class="g g2">${fcards}</div><div class="note">${lect}</div>
  <div class="vh" style="margin-top:34px"><h2 style="font-size:32px">Qué tienen en común los mejores</h2><p>Copies reales de las piezas que más engancharon, por red.</p></div>${reds.map(comun).join('')}
